@@ -178,7 +178,7 @@ class RaceTrackItem(LayerItem):
   def update(self):
     pass
 
-  def update_event(self):
+  def update_event(self, event):
     pass
 ```
 3. Add a similar class for the finish line
@@ -190,9 +190,41 @@ class FinishLineItem(LayerItem):
   def update(self):
     pass
 
-  def update_event(self):
+  def update_event(self, event):
     pass
 ```
+
+4. With all the setup done, we can update our FinishLineItem
+```
+class FinishLineItem(LayerItem):
+  def __init__(self):
+    position = Grid.tuple_number_to_pixel((1,1))
+    dimensions = Grid.tuple_number_to_pixel((8, 1))
+
+    super().__init__("finish_line", position, dimensions)
+
+  def update(self):
+    pass
+
+  def update_event(self, event):
+    pass
+```
+We tell Pygasus to use the "finish_line" image at position (1,1) and redraw it so that it's 8 long and 1 wide.
+
+5. The item visual has been defined, but we need to add it to the layer for it to actually be visible. So we add it to the FinishLineLyaer. It's quite simple
+```
+class FinishLineLayer(Layer):
+  def __init__(self):
+    super().__init__()
+
+  def setup(self):
+    finish_line = FinishLineItem()
+
+    self.add_item(finish_line)
+```
+6. Run `python main.py` and you should see a screen like
+![finish_line](https://github.com/yahyaub/pygasus-prime/assets/72282969/153afaf1-90ea-4684-b29b-47a155068e70)
+
 
 # CPU players
 # The player
