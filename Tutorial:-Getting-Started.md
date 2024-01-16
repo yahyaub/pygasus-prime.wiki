@@ -8,6 +8,10 @@
 
 If everything is set up, you should see the pygame window pop up with a blank screen.
 
+Other setup includes:
+* Opening an art editor of your choice. Any editor is fine as long as it can make pixel art. I use [Paint.NET](https://www.getpaint.net/download.html) for my image assets
+* Opening the racing_game folder with your favourite text editor. I have been using [Kate](https://kate-editor.org/get-it/) ever since Atom was discontinued.
+
 # Coming up with an idea
 For this tutorial, we will work on a simple racing game prototype:
 1. A player will be able to accelerate.
@@ -16,8 +20,6 @@ For this tutorial, we will work on a simple racing game prototype:
 4. There will be a winner.
 
 # The game needs some art
-I use [Paint.NET](https://www.getpaint.net/download.html) for my assets, but any drawing tool will suffice as long as you are able to draw pixel art with it.
-
 Pygasus Prime only supports image assets at the moment. For this game, that means the player car, CPU cars, race track and finish line.
 Since fonts are loaded as an image, fontsheets are also supported.
 
@@ -33,6 +35,57 @@ Here is the finish line, a simple 24 x 4px image
 The assets in this tutorial will be available in the `pygasus-prime/tutorials` folder
 
 # Displays, layers and layer items
+
+## The game display
+Here we will define the display where our racing game prototype will be drawn and played on.
+
+1. Go ahead and make a new file called `racing.py` in the `core/display/` directory
+2. Copy everything in the `blank.py` and paste it in `racing.py`
+3. Change the name of the class to `Racing` and change the `BLACK` import to `GREEN`. Your new file should look like this:
+```import pygame
+from pygame.locals import *
+
+from packages.display.game import GameDisplay
+from packages.value.constants import GREEN
+
+# DISPLAY
+class RacingDisplay(GameDisplay):
+  def __init__(self, name):
+    super().__init__(name, GREEN)
+
+# LAYERS
+
+# ITEMS
+```
+
+4. Open `core/game/starter.py` and replace the BlankDisplay import with your new RacingDisplay class like so `from core.display.racing import RacingDisplay` . The file should now look like this:
+```import pygame
+from pygame.locals import *
+
+from core.display.racing import RacingDisplay
+
+from core.font.font import MyFont
+from core.image.loader import ImageLoader, SpritesheetLoader
+from packages.display.main import MainDisplay
+
+class GameStarter:
+  def __init__(self):
+    pass
+
+  def run(self):
+    ImageLoader().run()
+    SpritesheetLoader().run()
+    MyFont().load()
+    self._setup_displays()
+
+  def _setup_displays(self):
+    MainDisplay().setup()
+    RacingDisplay("racing_display").setup()
+```
+5. Run `python main.py` in your terminal and voila! The screen is now green. Congratulations on your first display 🥳 
+
+## Layers and layers
+
 # CPU players
 # The player
 # How the game ends
