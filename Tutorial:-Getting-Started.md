@@ -23,14 +23,14 @@ For this tutorial, we will work on a simple racing game prototype:
 Pygasus Prime only supports image assets at the moment. For this game, that means the player car, CPU cars, race track and finish line.
 Since fonts are loaded as an image, fontsheets are also supported.
 
-Here are the cars in a spritesheet. Each sprite is 16 x 16 pixels, which is the default size for each sprite in a spritesheet
-![car_spritesheet](https://github.com/yahyaub/pygasus-prime/assets/72282969/e7686b02-cbd1-4054-bbaa-5f1d0c5d5b97)
+Here are the cars in a spritesheet. Each sprite is 16 x 16 pixels, which is the default size for each sprite in a spritesheet <br />
+<img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/e7686b02-cbd1-4054-bbaa-5f1d0c5d5b97" width="256">
 
-Here is the race track, a simple 16 x 16px image
-![race_track](https://github.com/yahyaub/pygasus-prime/assets/72282969/5cf92aee-b4eb-4a92-9bb5-93d05861880c)
+Here is the race track, a simple 16 x 16px image <br />
+<img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/5cf92aee-b4eb-4a92-9bb5-93d05861880c" width="64">
 
-Here is the finish line, a simple 24 x 4px image
-![finish_line](https://github.com/yahyaub/pygasus-prime/assets/72282969/85def367-db2a-4547-8abe-947667a18bb8)
+Here is the finish line, a simple 24 x 4px image <br />
+<img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/85def367-db2a-4547-8abe-947667a18bb8" width="256">
 
 The assets in this tutorial will be available in the `pygasus-prime/tutorials` folder
 
@@ -223,7 +223,7 @@ class FinishLineLayer(Layer):
     self.add_item(finish_line)
 ```
 6. Run `python main.py` and you should see a screen like
-![finish_line](https://github.com/yahyaub/pygasus-prime/assets/72282969/153afaf1-90ea-4684-b29b-47a155068e70)
+<img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/153afaf1-90ea-4684-b29b-47a155068e70" width="256">
 
 
 # CPU players
