@@ -23,7 +23,7 @@ For this tutorial, we will work on a simple racing game prototype:
 Pygasus Prime only supports image assets at the moment. For this game, that means the player car, CPU cars, race track and finish line.
 Since fonts are loaded as an image, fontsheets are also supported.
 
-Here are the cars in a spritesheet. Each sprite is 16 x 16 pixels, the default size for each sprite in a spritesheet)
+Here are the cars in a spritesheet. Each sprite is 16 x 16 pixels, which is the default size for each sprite in a spritesheet
 ![car_spritesheet](https://github.com/yahyaub/pygasus-prime/assets/72282969/e7686b02-cbd1-4054-bbaa-5f1d0c5d5b97)
 
 Here is the race track, a simple 16 x 16px image
@@ -46,6 +46,8 @@ Here we will define the display where our racing game prototype will be drawn an
 from pygame.locals import *
 
 from packages.display.game import GameDisplay
+from packages.display.grid import Grid
+from packages.display.layer import Layer, LayerItem
 from packages.value.constants import GREEN
 
 # DISPLAY
@@ -85,6 +87,112 @@ class GameStarter:
 5. Run `python main.py` in your terminal and voila! The screen is now green. Congratulations on your first display 🥳 
 
 ## Layers and layers
+Now that we have a display that we can draw on, we shall setup its layers
+1. Add an empty `RaceTrackLayer` class that extends the base class `Layer`
+```
+# LAYERS
+class RaceTrackLayer(Layer):
+  def __init__(self):
+    super().__init__()
+
+  def setup(self):
+    pass
+```
+2. Add this layer to `RacingDisplay`
+```
+# DISPLAY
+class RacingDisplay(GameDisplay):
+  def __init__(self, name):
+    super().__init__(name, GREEN)
+
+    self.add_layer(RaceTrackLayer())
+```
+3. Do the same thing for a `FinishLineLayer` and a `CarLayer`
+
+The contents of `core/display/racing.py` will look like this
+```
+import pygame
+from pygame.locals import *
+
+from packages.display.game import GameDisplay
+from packages.display.grid import Grid
+from packages.display.layer import Layer, LayerItem
+from packages.value.constants import GREEN
+
+# DISPLAY
+class RacingDisplay(GameDisplay):
+  def __init__(self, name):
+    super().__init__(name, GREEN)
+
+    self.add_layer(RaceTrackLayer())
+    self.add_layer(FinishLineLayer())
+    self.add_layer(CarLayer())
+
+# LAYERS
+class RaceTrackLayer(Layer):
+  def __init__(self):
+    super().__init__()
+
+  def setup(self):
+    pass
+
+class FinishLineLayer(Layer):
+  def __init__(self):
+    super().__init__()
+
+  def setup(self):
+    pass
+
+class CarLayer(Layer):
+  def __init__(self):
+    super().__init__()
+
+  def setup(self):
+    pass
+
+# ITEMS
+```
+
+As you can see, each Layer is its own independent class.
+
+## The race track
+If we were to run this code, nothing will happen. We need to add some items (image sprites) to the layers first. Let's start with setting up the race track.
+
+1. Open `core/image/loader.py` and enter both the race track and finish line images to the `ImageLoader.run()` method like so:
+```
+def run(self):
+    images = {
+      "race_track": "race_track.png",
+      "finish_line": "finish_line.png"
+    }
+
+    Image.load_many(images)
+```
+2. Go back to `core/display/racing.py` and add a new race track item class that extends `LayerItem` like so
+```
+# ITEMS
+class RaceTrackItem(LayerItem):
+  def __init__(self):
+    super().__init__("race_track")
+
+  def update(self):
+    pass
+
+  def update_event(self):
+    pass
+```
+3. Add a similar class for the finish line
+```
+class FinishLineItem(LayerItem):
+  def __init__(self):
+    super().__init__("finish_line")
+
+  def update(self):
+    pass
+
+  def update_event(self):
+    pass
+```
 
 # CPU players
 # The player
