@@ -6,6 +6,15 @@
 * cd into your game folder and run `python main.py`, you should see the pygame window pop up with a blank screen.
 
 ### Coming up with an idea
+Once everything has been set up, you can start thinking of your next game idea. 
+Anything you think of can be done. Literally, your creative imagination is your limit!
+
+To demonstrate, we will work on a simple racing game prototype:
+1. A player will be able to accelerate.
+2. A player will be able to change gear.
+3. A player will race against 2 CPU players.
+4. There will be a winner.
+
 ### The game needs some art
 ### Displays, layers and layer items
 ### CPU players
