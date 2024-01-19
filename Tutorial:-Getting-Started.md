@@ -264,5 +264,103 @@ class RaceTrackLayer(Layer):
 <img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/9c40642d-94fe-41a5-b1d7-790f925e9869" width="256">
 
 # CPU players
+Okay! So we have an empty race track, great. The cars can start rolling in.
+
+We will have to manage this a bit differently to the race track, because the car images are in a **spritesheet**
+
+<img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/e7686b02-cbd1-4054-bbaa-5f1d0c5d5b97" width="256">
+
+1. First, we need to match names to each image that will be 'cut out'. Open up `core/value/constants.py` and place in the image keys
+```
+## SPRITESHEET KEYS
+RACE_CAR_KEYS = [
+  ["p1", "p2"],
+  ["p3", "p4"]
+]
+```
+Take note: the image keys for each row in our spritesheet is defined in an array ie `["p1", "p2"]` will refer to the blue and red car respectively, likewise `["p3", "p4"]` will refer to the bottom two cars.
+
+2. Now that we know where the images are and what we will call them, let's return to `core/image/loader.py`. This time, we will modify the `SpritesheetLoader` class. This class will 'cut out' the images and store them separately. Don't forget to import the constant we just defined!
+```
+import pygame
+from pygame.locals import *
+
+from core.value.constants import RACE_CAR_KEYS
+
+from packages.image.image import Image
+from packages.image.spritesheet import ImageSpritesheet
+
+class ImageLoader():
+  def run(self):
+    images = {
+      "race_track": "race_track.png",
+      "finish_line": "finish_line.png"
+    }
+
+    Image.load_many(images)
+
+class SpritesheetLoader():
+  def run(self):
+    spritesheets = {
+      "race_cars": ["race_cars.png", RACE_CAR_KEYS]
+    }
+
+    ImageSpritesheet().load_many(spritesheets)
+```
+3. Nice and easy right?
+
+In `core/display/racing.py`, we will define a generic Car base class that will be shared by both the player and cpu players
+```
+class Car(LayerItem):
+  def __init__(self, image_key, x):
+    y = Grid.number_to_pixel(5.6)
+    position = (x, y)
+
+    width = Grid.number_to_pixel(1)
+    height = Grid.number_to_pixel(1.5)
+    dimensions = (width, height)
+
+    super().__init__(image_key, position, dimensions)
+
+  def update(self):
+    pass
+
+  def update_event(self, event):
+    pass
+```
+This handles the initial position of the cars as well as their set dimensions (in pixels)
+
+4. Now all we need is to add a CPU car class that will randomly select one of the cpu players ie p2, p3 or p4. Place this class under the Car base class, otherwise Python will throw an error
+```
+class Car(LayerItem):
+  # Car base class code
+
+class CpuCar(Car):
+  def __init__(self, x):
+    image_key = Random.list_item(["p2", "p3", "p4"])
+    x_px = Grid.number_to_pixel(x)
+
+    super().__init__(image_key, x_px)
+```
+
+5. Finally (well almost), we add the cpu cars to the car layer like so
+```
+class CarLayer(Layer):
+  def __init__(self):
+    super().__init__()
+
+  def setup(self):
+    cpu1 = CpuCar(1.5)
+    cpu2 = CpuCar(5.5)
+    cpu3 = CpuCar(7.5)
+
+    self.add_item(cpu1)
+    self.add_item(cpu2)
+    self.add_item(cpu3)
+```
+
+6. Run `python main.py` and there they are, the cpu cars! We've left a space for the player car, but there's still one more thing we need to do before adding that in
+<img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/bb70a776-f2fc-4322-8f14-78ffe1e35dce" width="256">
+
 # The player
 # How the game ends
