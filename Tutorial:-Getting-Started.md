@@ -194,7 +194,7 @@ class FinishLineItem(LayerItem):
     pass
 ```
 
-4. With all the setup done, we can update our FinishLineItem
+4. With all the setup done, we can update our FinishLineItem. We will use the "finish_line" image at position (1,1) and redraw it so that it's 8 long and 1 wide.
 ```
 class FinishLineItem(LayerItem):
   def __init__(self):
@@ -209,7 +209,6 @@ class FinishLineItem(LayerItem):
   def update_event(self, event):
     pass
 ```
-We tell Pygasus to use the "finish_line" image at position (1,1) and redraw it so that it's 8 long and 1 wide.
 
 5. The item visual has been defined, but we need to add it to the layer for it to actually be visible. So we add it to the FinishLineLyaer. It's quite simple
 ```
@@ -225,6 +224,44 @@ class FinishLineLayer(Layer):
 6. Run `python main.py` and you should see a screen like
 <img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/153afaf1-90ea-4684-b29b-47a155068e70" width="256">
 
+7. Now, we need to add the race track. We essentially want to take our single tile, and tile it.
+To achieve this, we need to first make sure that a race track item is defined with a position
+```
+class RaceTrackItem(LayerItem):
+  def __init__(self, x, y):
+    print(x,y)
+    super().__init__("race_track", (x, y))
+
+  def update(self):
+    pass
+
+  def update_event(self, event):
+    pass
+```
+8. Next, we have to define a nested while loop in the race track layer that will cover a rectangular area that is as wide as our finish line
+
+```
+class RaceTrackLayer(Layer):
+  def __init__(self):
+    super().__init__()
+
+  def setup(self):
+    x = 1
+    y = 0
+
+    while x <= 8:
+      while y <= 7:
+        x_px = Grid.number_to_pixel(x)
+        y_px = Grid.number_to_pixel(y)
+
+        self.add_item(RaceTrackItem(x_px, y_px))
+        y += 1
+      x += 1
+      y = 0
+```
+
+9. Run `python main.py` and you should see the race track! WELL DONE!
+<img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/9c40642d-94fe-41a5-b1d7-790f925e9869" width="256">
 
 # CPU players
 # The player
