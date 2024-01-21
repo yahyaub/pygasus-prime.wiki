@@ -15,9 +15,8 @@ Other setup includes:
 # Coming up with an idea
 For this tutorial, we will work on a simple racing game prototype:
 1. A player will be able to accelerate.
-2. A player will be able to change gear.
-3. A player will race against 3 CPU players.
-4. There will be a winner.
+2. A player will race against 3 CPU players.
+3. There will be one winner.
 
 # The game needs some art
 Pygasus Prime only supports image assets at the moment. For this game, that means the player car, CPU cars, race track and finish line.
@@ -47,8 +46,9 @@ from pygame.locals import *
 
 from packages.display.game import GameDisplay
 from packages.display.grid import Grid
-from packages.display.layer import Layer, LayerItem
+from packages.display.layer import Layer, LayerItem, TextItem
 from packages.value.constants import GREEN
+from packages.value.random import Random
 
 # DISPLAY
 class RacingDisplay(GameDisplay):
@@ -84,7 +84,7 @@ class GameStarter:
     MainDisplay().setup()
     RacingDisplay("racing_display").setup()
 ```
-5. Run `python main.py` in your terminal and voila! The screen is now green. Congratulations on your first display 🥳 
+Run `python main.py` in your terminal and voila! The screen is now green. Congratulations on your first display 🥳 
 
 ## Layers and layers
 Now that we have a display that we can draw on, we shall setup its layers
@@ -116,8 +116,9 @@ from pygame.locals import *
 
 from packages.display.game import GameDisplay
 from packages.display.grid import Grid
-from packages.display.layer import Layer, LayerItem
+from packages.display.layer import Layer, LayerItem, TextItem
 from packages.value.constants import GREEN
+from packages.value.random import Random
 
 # DISPLAY
 class RacingDisplay(GameDisplay):
@@ -221,10 +222,10 @@ class FinishLineLayer(Layer):
 
     self.add_item(finish_line)
 ```
-6. Run `python main.py` and you should see a screen like
+Run `python main.py` and you should see a screen like  
 <img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/153afaf1-90ea-4684-b29b-47a155068e70" width="256">
 
-7. Now, we need to add the race track. We essentially want to take our single tile, and tile it.
+6. Now, we need to add the race track. We essentially want to take our single tile, and tile it.
 To achieve this, we need to first make sure that a race track item is defined with a position
 ```
 class RaceTrackItem(LayerItem):
@@ -238,7 +239,7 @@ class RaceTrackItem(LayerItem):
   def update_event(self, event):
     pass
 ```
-8. Next, we have to define a nested while loop in the race track layer that will cover a rectangular area that is as wide as our finish line
+7. Next, we have to define a nested while loop in the race track layer that will cover a rectangular area that is as wide as our finish line
 
 ```
 class RaceTrackLayer(Layer):
@@ -260,7 +261,7 @@ class RaceTrackLayer(Layer):
       y = 0
 ```
 
-9. Run `python main.py` and you should see the race track! WELL DONE!
+Run `python main.py` and you should see the race track! WELL DONE!  
 <img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/9c40642d-94fe-41a5-b1d7-790f925e9869" width="256">
 
 # CPU players
@@ -333,7 +334,7 @@ This handles the initial position of the cars as well as their set dimensions (i
 4. Now all we need is to add a CPU car class that will randomly select one of the cpu players ie p2, p3 or p4. Place this class under the Car base class, otherwise Python will throw an error
 ```
 class Car(LayerItem):
-  # Car base class code
+  # ...
 
 class CpuCar(Car):
   def __init__(self, x):
@@ -359,8 +360,264 @@ class CarLayer(Layer):
     self.add_item(cpu3)
 ```
 
-6. Run `python main.py` and there they are, the cpu cars! We've left a space for the player car, but there's still one more thing we need to do before adding that in
+Run `python main.py` and there they are, the cpu cars! We've left a space for the player car, but there's still one more thing we need to do before adding that in
 <img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/bb70a776-f2fc-4322-8f14-78ffe1e35dce" width="256">
 
+6. The cpus need to move otherwise this racing game will be too easy. They need some speed and for added variance, a constant acceleration. Simple and crude sure, but it will get the job done 😄 
+
+Let's get them moving by adding a `speed` and `acceleration` attribute. We will also add an `is_driving` flag to help with the state of the car
+```
+class CpuCar(Car):
+  def __init__(self, x):
+    image_key = Random.list_item(["p2", "p3", "p4"])
+    x_px = Grid.number_to_pixel(x)
+    super().__init__(image_key, x_px)
+
+    self.speed = Random.list_item([0.05, 0.10, 0.15, 0.20])
+    self.acceleration = Random.list_item([0.001, 0.002, 0.004, 0.008, 0.016])
+    self.is_driving = True
+
+  def update(self):
+    if not self.is_driving:
+      return
+
+    if self.position[1] < 0 and self.is_driving:
+      self.is driving = False
+      return
+
+    x = self.position[0]
+    y = self.position[1] - ((self.speed + self.acceleration) * self.dt)
+    self.position = (x, y)
+```
+
+Run `python main.py` and you should see the 3 cars moving straight up the track and stopping once they hit the edge of the window  
+<img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/87728713-2df3-4116-8182-06abe1cd0b25" width="256">
+
 # The player
+Beautiful, now all is ready for the player to compete in this race. The player will need to be stationary in the beginning and slowly build up speed at the press of the `W Key`. As an added fun thing, the acceleration will be lost once the `W Key` has been released and will have to be built up again.
+
+1. To do that, let's quickly add a `PlayerCar` class somewhere below the `Car` class
+```
+class Car(LayerItem):
+  # ...
+
+class PlayerCar(Car):
+  def __init__(self, x):
+    x_px = Grid.number_to_pixel(x)
+    super().__init__("p1", x_px)
+
+    self._reset()
+
+  def update(self):
+    if not self.is_driving:
+      return
+
+    if self.position[1] < 0 and self.is_driving:
+      self.is_driving = False
+
+      self.layer.finished[self.name] = self.layer.placements[self.layer.placement_i]
+      self.layer.placement_i += 1
+      return
+
+    if self.is_driving:
+      x = self.position[0]
+      y = self.position[1] - ((self.speed + self.acceleration) * self.dt)
+      self.position = (x, y)
+
+      self.acceleration += 0.002
+
+  def update_event(self, event):
+    if event.type == KEYDOWN:
+      if event.key == K_w:
+        self.is_driving = True
+    if event.type == KEYUP:
+      if event.key == K_w:
+        self._reset()
+
+  def _reset(self):
+    self.speed = 0.07
+    self.acceleration = 0.002
+    self.is_driving = False
+```
+
+2. And don't forget to add the player car to `CarLayer`
+```
+class CarLayer(Layer):
+  def __init__(self):
+    super().__init__()
+
+  def setup(self):
+    cpu1 = CpuCar(1.5)
+    cpu2 = CpuCar(5.5)
+    cpu3 = CpuCar(7.5)
+    player = PlayerCar(3.5)
+
+    self.add_item(cpu1)
+    self.add_item(cpu2)
+    self.add_item(cpu3)
+    self.add_item(player)
+```
+
+Run `python main.py` and you'll see the other cars moving without you! Quickly, press and hold down the `W Key` and catch up to them  
+<img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/d7d33f81-b4a5-46c2-bcdf-c84cdeba511e" width="256">
+
 # How the game ends
+The game will end once the player has crossed the finished line and cannot move forward anymore. Depending on the player's place, the game will either write "You WIN!" or "Try again."
+
+1. All cars need to track what place they come in, and we can handle this in our `Car` base class
+```
+class CarLayer(Layer):
+  def __init__(self):
+    super().__init__()
+
+    self.placement_i = 0
+    self.placements = ["1st", "2nd", "3rd", "4th"]
+    self.finished = {}
+
+  # ...
+
+  def update_self(self):
+    if self.placement_i > 3:
+      self.placement_i = 0
+```
+2. Now, all the `CpuCar` and `PlayerCar` need to do is let the `CarLayer` know when they've crossed the line
+```
+class PlayerCar(Car):
+  # ...
+
+  def update(self):
+    if not self.is_driving:
+      return
+
+    if self.position[1] < 0 and self.is_driving:
+      self.is_driving = False
+
+      self.layer.finished[self.name] = self.layer.placements[self.layer.placement_i]
+      self.layer.placement_i += 1
+      return
+
+    if self.is_driving:
+      x = self.position[0]
+      y = self.position[1] - ((self.speed + self.acceleration) * self.dt)
+      self.position = (x, y)
+
+      self.acceleration += 0.002
+
+  # ...
+
+class CpuCar(Car):
+  # ...
+
+  def update(self):
+    if not self.is_driving:
+      return
+
+    if self.position[1] < 0 and self.is_driving:
+      self.is_driving = False
+
+      self.layer.finished[self.name] = self.layer.placements[self.layer.placement_i]
+      self.layer.placement_i += 1
+      return
+
+    x = self.position[0]
+    y = self.position[1] - ((self.speed + self.acceleration) * self.dt)
+    self.position = (x, y)
+```
+
+Voila! The car placements are being tracked, but we can't see it on screen. For the last part, we need to go ahead and add some final game messages
+
+3. We will quickly draw up a fontsheet with each character being 7x7px in dimension  
+<img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/0038b347-7f0f-4f47-830f-a134939e38b6" width="256">
+
+4. To include the font, we add the characters to `core/values/constants.py`
+```
+RACE_FONT_DIM = (7, 7)
+RACE_FONT_KEYS = [
+  "1234!.",
+  "youwin",
+  "traghs",
+  "d "
+]
+```
+
+5. Next, we import these constants in `core/font/font.py`, add a custom fontsheet for our characters and then link it with the image we made
+```
+import pygame
+from pygame.locals import *
+
+from core.value.constants import RACE_FONT_DIM, RACE_FONT_KEYS
+
+from packages.font.font import Font, FontDatum
+from packages.image.spritesheet import Fontsheet
+
+class MyFont(Font):
+  def __init__(self):
+    font_data = {
+      "race_font": FontDatum("race_font", "race_font.png", RACE_FONT_KEYS, RACE_FONT_DIM, RaceFontsheet)
+    }
+
+    super().__init__(font_data)
+
+class RaceFontsheet(Fontsheet):
+  def __init__(self):
+    super().__init__(28)
+```
+
+6. Moving back to `core/display/racing.py`, we add a `GameMessage` that will extend the `TextItem` class
+```
+# ITEMS
+class GameMessage(TextItem):
+  def __init__(self, message):
+    x = 0
+    y = 0
+    super().__init__(message, (x, y))
+
+  def update(self):
+    pass
+
+  def update_event(self, event):
+    pass
+```
+
+7. Perfect! The final step is to now place our message on the screen once all cars have crossed the line and we are done!
+```
+class CarLayer(Layer):
+  def __init__(self):
+    super().__init__()
+
+    self.placement_i = 0
+    self.placements = ["1st", "2nd", "3rd", "4th"]
+    self.finished = {}
+
+  def setup(self):
+    cpu1 = CpuCar(1.5)
+    cpu2 = CpuCar(5.5)
+    cpu3 = CpuCar(7.5)
+    self.player = PlayerCar(3.5)
+
+    self.add_item(cpu1)
+    self.add_item(cpu2)
+    self.add_item(cpu3)
+    self.add_item(self.player)
+
+  def update_self(self):
+    if self.placement_i > 3:
+      self.placement_i = 0
+
+      self.add_text_item(GameMessage(self.finished[self.player.name], 3, 4))
+      if self.finished[self.player.name] == "1st":
+        self.add_text_item(GameMessage("you win!", 3, 5))
+      else:
+        self.add_text_item(GameMessage("try again...", 3, 5))
+```
+
+Run `python main.py` and hey ho bingo bongo, once all cars crossed the finish line, the final message is show. You can close the window and play again.  
+<img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/7ea61d6f-7a98-4d9b-a383-0c6c3f08adab" width="256">
+
+## GAME OVER (Summary)
+
+The video game prototype is now finished and can be played over and over by yourself and testers for you to build upon your ideas. There is now a base from which you can begin your iterations and make something super fun!
+
+Congratulations on a job well done! You did great 😄 
+
+Have fun designing and implementing your game ideas!!
