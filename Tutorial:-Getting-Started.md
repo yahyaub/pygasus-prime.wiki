@@ -31,7 +31,7 @@ Here is the race track, a simple 16 x 16px image <br />
 Here is the finish line, a simple 24 x 4px image <br />
 <img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/85def367-db2a-4547-8abe-947667a18bb8" width="256">
 
-The assets in this tutorial will be available in the `pygasus-prime/tutorials` folder
+The assets in this tutorial will be available in the `pygasus-prime/tutorials/getting_started` folder. Place all image assets directly into `assets/images`
 
 # Displays, layers and layer items
 
@@ -87,7 +87,7 @@ class GameStarter:
 Run `python main.py` in your terminal and voila! The screen is now green. Congratulations on your first display 🥳 
 
 ## Layers and layers
-Now that we have a display that we can draw on, we shall setup its layers
+Now that we have a display that we can draw on in `core/display/racing.py`, we shall setup its layers
 1. Add an empty `RaceTrackLayer` class that extends the base class `Layer`
 ```
 # LAYERS
@@ -175,24 +175,12 @@ def run(self):
 class RaceTrackItem(LayerItem):
   def __init__(self):
     super().__init__("race_track")
-
-  def update(self):
-    pass
-
-  def update_event(self, event):
-    pass
 ```
 3. Add a similar class for the finish line
 ```
 class FinishLineItem(LayerItem):
   def __init__(self):
     super().__init__("finish_line")
-
-  def update(self):
-    pass
-
-  def update_event(self, event):
-    pass
 ```
 
 4. With all the setup done, we can update our FinishLineItem. We will use the "finish_line" image at position (1,1) and redraw it so that it's 8 long and 1 wide.
@@ -203,12 +191,6 @@ class FinishLineItem(LayerItem):
     dimensions = Grid.tuple_number_to_pixel((8, 1))
 
     super().__init__("finish_line", position, dimensions)
-
-  def update(self):
-    pass
-
-  def update_event(self, event):
-    pass
 ```
 
 5. The item visual has been defined, but we need to add it to the layer for it to actually be visible. So we add it to the FinishLineLyaer. It's quite simple
@@ -218,9 +200,7 @@ class FinishLineLayer(Layer):
     super().__init__()
 
   def setup(self):
-    finish_line = FinishLineItem()
-
-    self.add_item(finish_line)
+    self.add_item(FinishLineItem())
 ```
 Run `python main.py` and you should see a screen like  
 <img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/153afaf1-90ea-4684-b29b-47a155068e70" width="256">
@@ -232,12 +212,6 @@ class RaceTrackItem(LayerItem):
   def __init__(self, x, y):
     print(x,y)
     super().__init__("race_track", (x, y))
-
-  def update(self):
-    pass
-
-  def update_event(self, event):
-    pass
 ```
 7. Next, we have to define a nested while loop in the race track layer that will cover a rectangular area that is as wide as our finish line
 
@@ -322,12 +296,6 @@ class Car(LayerItem):
     dimensions = (width, height)
 
     super().__init__(image_key, position, dimensions)
-
-  def update(self):
-    pass
-
-  def update_event(self, event):
-    pass
 ```
 This handles the initial position of the cars as well as their set dimensions (in pixels)
 
@@ -351,13 +319,9 @@ class CarLayer(Layer):
     super().__init__()
 
   def setup(self):
-    cpu1 = CpuCar(1.5)
-    cpu2 = CpuCar(5.5)
-    cpu3 = CpuCar(7.5)
-
-    self.add_item(cpu1)
-    self.add_item(cpu2)
-    self.add_item(cpu3)
+    self.add_item(CpuCar(1.5))
+    self.add_item(CpuCar(5.5))
+    self.add_item(CpuCar(7.5))
 ```
 
 Run `python main.py` and there they are, the cpu cars! We've left a space for the player car, but there's still one more thing we need to do before adding that in
@@ -382,7 +346,7 @@ class CpuCar(Car):
       return
 
     if self.position[1] < 0 and self.is_driving:
-      self.is driving = False
+      self.is_driving = False
       return
 
     x = self.position[0]
@@ -414,9 +378,6 @@ class PlayerCar(Car):
 
     if self.position[1] < 0 and self.is_driving:
       self.is_driving = False
-
-      self.layer.finished[self.name] = self.layer.placements[self.layer.placement_i]
-      self.layer.placement_i += 1
       return
 
     if self.is_driving:
@@ -447,15 +408,10 @@ class CarLayer(Layer):
     super().__init__()
 
   def setup(self):
-    cpu1 = CpuCar(1.5)
-    cpu2 = CpuCar(5.5)
-    cpu3 = CpuCar(7.5)
-    player = PlayerCar(3.5)
-
-    self.add_item(cpu1)
-    self.add_item(cpu2)
-    self.add_item(cpu3)
-    self.add_item(player)
+    self.add_item(CpuCar(1.5))
+    self.add_item(CpuCar(5.5))
+    self.add_item(CpuCar(7.5))
+    self.add_item(PlayerCar(3.5))
 ```
 
 Run `python main.py` and you'll see the other cars moving without you! Quickly, press and hold down the `W Key` and catch up to them  
@@ -567,16 +523,10 @@ class RaceFontsheet(Fontsheet):
 ```
 # ITEMS
 class GameMessage(TextItem):
-  def __init__(self, message):
-    x = 0
-    y = 0
-    super().__init__(message, (x, y))
-
-  def update(self):
-    pass
-
-  def update_event(self, event):
-    pass
+  def __init__(self, message, x, y):
+    x_px = Grid.number_to_pixel(x)
+    y_px = Grid.number_to_pixel(y)
+    super().__init__(message, (x_px, y_px))
 ```
 
 7. Perfect! The final step is to now place our message on the screen once all cars have crossed the line and we are done!
@@ -590,14 +540,11 @@ class CarLayer(Layer):
     self.finished = {}
 
   def setup(self):
-    cpu1 = CpuCar(1.5)
-    cpu2 = CpuCar(5.5)
-    cpu3 = CpuCar(7.5)
     self.player = PlayerCar(3.5)
 
-    self.add_item(cpu1)
-    self.add_item(cpu2)
-    self.add_item(cpu3)
+    self.add_item(CpuCar(1.5))
+    self.add_item(CpuCar(5.5))
+    self.add_item(CpuCar(7.5))
     self.add_item(self.player)
 
   def update_self(self):
