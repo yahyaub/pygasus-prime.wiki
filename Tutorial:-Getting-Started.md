@@ -614,7 +614,7 @@ class CarLayer(Layer):
 Run `python main.py` and hey ho bingo bongo, once all cars crossed the finish line, the final message is show. You can close the window and play again.  
 <img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/7ea61d6f-7a98-4d9b-a383-0c6c3f08adab" width="256">
 
-## GAME OVER (Summary)
+# GAME OVER (Summary)
 
 The video game prototype is now finished and can be played over and over by yourself and testers for you to build upon your ideas. There is now a base from which you can begin your iterations and make something super fun!
 
