@@ -335,8 +335,8 @@ Let's get them moving by adding a `speed` and `acceleration` attribute. We will 
 class CpuCar(Car):
   def __init__(self, x):
     image_key = Random.list_item(["p2", "p3", "p4"])
-    x_px = Grid.number_to_pixel(x)
-    super().__init__(image_key, x_px)
+
+    super().__init__(image_key, x)
 
     self.speed = Random.list_item([0.05, 0.10, 0.15, 0.20])
     self.acceleration = Random.list_item([0.001, 0.002, 0.004, 0.008, 0.016])
@@ -368,8 +368,7 @@ class Car(LayerItem):
 
 class PlayerCar(Car):
   def __init__(self, x):
-    x_px = Grid.number_to_pixel(x)
-    super().__init__("p1", x_px)
+    super().__init__("p1", x)
 
     self._reset()
 
@@ -530,7 +529,7 @@ class GameMessage(TextItem):
     super().__init__(message, (x_px, y_px))
 ```
 
-7. Perfect! The final step is to now place our message on the screen once all cars have crossed the line and we are done!
+7. Perfect! The final step is to now place our message on the screen once all cars have crossed the line and we are done! Notice the self.player variable
 ```
 class CarLayer(Layer):
   def __init__(self):
