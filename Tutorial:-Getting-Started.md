@@ -40,22 +40,38 @@ Here we will define the display where our racing game prototype will be drawn an
 
 1. Go ahead and make a new file called `racing.py` in the `core/display/` directory
 2. Copy everything in the `blank.py` and paste it in `racing.py`
-3. Change the name of the class to `Racing` and change the `BLACK` import to `GREEN`. Your new file should look like this:
+3. Change the name of the classes to `RacingDisplay` and `RaceTrackLayer` change the `BLACK` import to `GREEN`. Your new file should look like this:
 ```import pygame
 from pygame.locals import *
 
+# Global variables
+import core.value.variables as core_vars
+
+from packages.display.layer import *
+from packages.display.base import Display
 from packages.display.game import GameDisplay
 from packages.display.grid import Grid
-from packages.display.layer import Layer, LayerItem, TextItem
 from packages.value.constants import GREEN
 from packages.value.random import Random
+
+# VARS (scoped to this display adn its layers)
+class GameVars():
+  is_game_over = False
 
 # DISPLAY
 class RacingDisplay(GameDisplay):
   def __init__(self, name):
     super().__init__(name, GREEN)
 
+    self.add_layer(RaceTrackLayer())
+
 # LAYERS
+class RaceTrackLayer(Layer):
+  def __init__(self):
+    super().__init__()
+
+  def setup(self):
+    pass
 
 # ITEMS
 ```
@@ -87,38 +103,26 @@ class GameStarter:
 Run `python main.py` in your terminal and voila! The screen is now green. Congratulations on your first display 🥳 
 
 ## Layers and layers
-Now that we have a display that we can draw on in `core/display/racing.py`, we shall setup its layers
-1. Add an empty `RaceTrackLayer` class that extends the base class `Layer`
-```
-# LAYERS
-class RaceTrackLayer(Layer):
-  def __init__(self):
-    super().__init__()
+If you noticed, we have an empty `RaceTrackLayer` in our game code. Layers keep things organised and go on top of each other once added to a display. This is where the `self.add_layer()` method comes in handy. We will need a few more layers tho, so go ahead and add two other empty layers: a `FinishLineLayer` and a `CarLayer`
 
-  def setup(self):
-    pass
-```
-2. Add this layer to `RacingDisplay`
-```
-# DISPLAY
-class RacingDisplay(GameDisplay):
-  def __init__(self, name):
-    super().__init__(name, GREEN)
-
-    self.add_layer(RaceTrackLayer())
-```
-3. Do the same thing for a `FinishLineLayer` and a `CarLayer`
-
-The contents of `core/display/racing.py` will look like this
+The contents of `core/display/racing.py` should now look like this
 ```
 import pygame
 from pygame.locals import *
 
+# Global variables
+import core.value.variables as core_vars
+
+from packages.display.layer import *
+from packages.display.base import Display
 from packages.display.game import GameDisplay
 from packages.display.grid import Grid
-from packages.display.layer import Layer, LayerItem, TextItem
 from packages.value.constants import GREEN
 from packages.value.random import Random
+
+# VARS (scoped to this display adn its layers)
+class GameVars():
+  is_game_over = False
 
 # DISPLAY
 class RacingDisplay(GameDisplay):
@@ -154,7 +158,8 @@ class CarLayer(Layer):
 # ITEMS
 ```
 
-As you can see, each Layer is its own independent class.
+As you can see, each Layer is drawn on top of each other, with CarLayer being place on top of everything else:
+RacingDisplay << RaceTrackLayer << FinishLineLayer << CarLayer
 
 ## The race track
 If we were to run this code, nothing will happen. We need to add some items (image sprites) to the layers first. Let's start with setting up the race track.
@@ -169,15 +174,13 @@ def run(self):
 
     Image.load_many(images)
 ```
-2. Go back to `core/display/racing.py` and add a new race track item class that extends `LayerItem` like so
+2. Go back to `core/display/racing.py` and add a new race track item class that extends `LayerItem`. Make another one for the finish line:
 ```
 # ITEMS
 class RaceTrackItem(LayerItem):
   def __init__(self):
     super().__init__("race_track")
-```
-3. Add a similar class for the finish line
-```
+
 class FinishLineItem(LayerItem):
   def __init__(self):
     super().__init__("finish_line")
@@ -187,10 +190,9 @@ class FinishLineItem(LayerItem):
 ```
 class FinishLineItem(LayerItem):
   def __init__(self):
-    position = Grid.tuple_number_to_pixel((1,1))
     dimensions = Grid.tuple_number_to_pixel((8, 1))
 
-    super().__init__("finish_line", position, dimensions)
+    super().__init__("finish_line", (1,1), False, dimensions)
 ```
 
 5. The item visual has been defined, but we need to add it to the layer for it to actually be visible. So we add it to the FinishLineLyaer. It's quite simple
