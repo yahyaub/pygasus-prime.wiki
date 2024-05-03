@@ -31,7 +31,7 @@ Here is the race track, a simple 16 x 16px image <br />
 Here is the finish line, a simple 24 x 4px image <br />
 <img src="https://github.com/yahyaub/pygasus-prime/assets/72282969/85def367-db2a-4547-8abe-947667a18bb8" width="256">
 
-The assets in this tutorial will be available in the `pygasus-prime/tutorials/getting_started` folder. Place all image assets directly into `assets/images`
+The assets in this tutorial will be available in the `pygasus-prime/tutorials/getting_started` folder. Place all image assets directly into your racing game's `assets/images` directory.
 
 # Displays, layers and layer items
 
