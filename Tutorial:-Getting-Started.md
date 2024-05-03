@@ -191,9 +191,13 @@ class FinishLineItem(LayerItem):
 ```
 class FinishLineItem(LayerItem):
   def __init__(self):
-    dimensions = Grid.tuple_number_to_pixel((8, 1))
+    position = (1, 1)
 
-    super().__init__("finish_line", (1,1), False, dimensions)
+    width = 8
+    height = 1
+    dimensions = Grid.tuple_number_to_pixel((width, height))
+
+    super().__init__("finish_line", position, False, dimensions)
 ```
 
 5. The item visual has been defined, but we need to add it to the layer for it to actually be visible. So we add it to the FinishLineLyaer. It's quite simple
@@ -213,7 +217,6 @@ To achieve this, we need to first make sure that a race track item is defined wi
 ```
 class RaceTrackItem(LayerItem):
   def __init__(self, x, y):
-    print(x,y)
     super().__init__("race_track", (x, y))
 ```
 7. Next, we have to define a nested while loop in the race track layer that will cover a rectangular area that is as wide as our finish line
@@ -229,10 +232,7 @@ class RaceTrackLayer(Layer):
 
     while x <= 8:
       while y <= 7:
-        x_px = Grid.number_to_pixel(x)
-        y_px = Grid.number_to_pixel(y)
-
-        self.add_item(RaceTrackItem(x_px, y_px))
+        self.add_item(RaceTrackItem(x, y))
         y += 1
       x += 1
       y = 0
@@ -291,14 +291,13 @@ In `core/display/racing.py`, we will define a generic Car base class that will b
 ```
 class Car(LayerItem):
   def __init__(self, image_key, x):
-    y = Grid.number_to_pixel(5.6)
-    position = (x, y)
+    position = (x, 5.6)
 
-    width = Grid.number_to_pixel(1)
-    height = Grid.number_to_pixel(1.5)
-    dimensions = (width, height)
+    width = 1
+    height = 1.5
+    dimensions = Grid.tuple_number_to_pixel((width, height))
 
-    super().__init__(image_key, position, dimensions)
+    super().__init__(image_key, position, False, dimensions)
 ```
 This handles the initial position of the cars as well as their set dimensions (in pixels)
 
@@ -310,9 +309,8 @@ class Car(LayerItem):
 class CpuCar(Car):
   def __init__(self, x):
     image_key = Random.list_item(["p2", "p3", "p4"])
-    x_px = Grid.number_to_pixel(x)
 
-    super().__init__(image_key, x_px)
+    super().__init__(image_key, x)
 ```
 
 5. Finally (well almost), we add the cpu cars to the car layer like so
