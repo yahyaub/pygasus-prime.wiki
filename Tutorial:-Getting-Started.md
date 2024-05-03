@@ -159,6 +159,7 @@ class CarLayer(Layer):
 ```
 
 As you can see, each Layer is drawn on top of each other, with CarLayer being place on top of everything else:
+
 RacingDisplay << RaceTrackLayer << FinishLineLayer << CarLayer
 
 ## The race track
