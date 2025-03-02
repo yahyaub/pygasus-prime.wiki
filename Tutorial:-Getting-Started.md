@@ -1,16 +1,22 @@
 # Setting up the dev environment
 * Download Python from https://www.python.org/downloads/
 * Setup PyGame following the guide at https://www.pygame.org/wiki/GettingStarted
-* Open your terminal and clone this repo with `git clone https://github.com/yahyaub/pygasus-prime.git`
-* cd into the pygasus-prime directory and run `./new_game.sh ../racing_game` to make a new directory where you'll edit files for your game.
-* cd out of pygasus-prime with `cd ../`
-* cd into the racing_game directory and run `python main.py`
+* Open your terminal in a directory of your choice and clone this repo with `git clone https://github.com/yahyaub/pygasus-prime.git`
+* cd into the pygasus-prime directory with `cd pygasus-prime`
+* Run `./new_game.sh racing_game` to make a new directory (up one level) where you'll edit files for your game.
+* cd out of pygasus-prime and into the racing_game directory with `cd ../racing_game`
+* Install pipenv with `pip install pipenv`
+* Install dependencies with `pipenv install`
+* Activate the virtual environment `pipenv shell`
+* Run `python main.py`
 
-If everything is set up, you should see the pygame window pop up with a blank screen.
+If everything is set up, you should see the pygame window pop up with a blank screen and a sample image in the top-left corner.
 
 Other setup includes:
 * Opening an art editor of your choice. Any editor is fine as long as it can make pixel art. I use [Paint.NET](https://www.getpaint.net/download.html) for my image assets
-* Opening the racing_game folder with your favourite text editor. I have been using [Kate](https://kate-editor.org/get-it/) ever since Atom was discontinued.
+* Opening the racing_game folder with your favourite text editor. I now use [VS Code](https://code.visualstudio.com/download) with the PyLance extenstion.
+
+I did try [Kate](https://kate-editor.org/get-it/) because Atom was discontinued, but VS Code is more familiar to me.
 
 # Coming up with an idea
 For this tutorial, we will work on a simple racing game prototype:
@@ -38,9 +44,13 @@ The assets in this tutorial will be available in the `pygasus-prime/tutorials/ge
 ## The game display
 Here we will define the display where our racing game prototype will be drawn and played on.
 
-1. Go ahead and make a new file called `racing.py` in the `core/display/` directory
-2. Copy everything in the `blank.py` and paste it in `racing.py`
-3. Change the name of the classes to `RacingDisplay` and `RaceTrackLayer` change the `BLACK` import to `GREEN`. Your new file should look like this:
+1. In the `core/display/` directory, there will be a file called racinggame.py. Open in
+2. Change the `BLACK` import to `GREEN`
+3. Change the name of the main class `RacingGameDisplay` to `RacingDisplay`
+4. Change the name of the layer class `RacingGameLayer` to `RaceTrackLayer`
+
+Your file should now look similar to this:
+ 
 ```import pygame
 from pygame.locals import *
 
@@ -76,30 +86,6 @@ class RaceTrackLayer(Layer):
 # ITEMS
 ```
 
-4. Open `core/game/starter.py` and replace the BlankDisplay import with your new RacingDisplay class like so `from core.display.racing import RacingDisplay` . The file should now look like this:
-```import pygame
-from pygame.locals import *
-
-from core.display.racing import RacingDisplay
-
-from core.font.font import MyFont
-from core.image.loader import ImageLoader, SpritesheetLoader
-from packages.display.main import MainDisplay
-
-class GameStarter:
-  def __init__(self):
-    pass
-
-  def run(self):
-    ImageLoader().run()
-    SpritesheetLoader().run()
-    MyFont().load()
-    self._setup_displays()
-
-  def _setup_displays(self):
-    MainDisplay().setup()
-    RacingDisplay("racing_display").setup()
-```
 Run `python main.py` in your terminal and voila! The screen is now green. Congratulations on your first display 🥳 
 
 ## Layers and layers
@@ -175,7 +161,7 @@ def run(self):
 
     Image.load_many(images)
 ```
-2. Go back to `core/display/racing.py` and add a new race track item class that extends `LayerItem`. Make another one for the finish line:
+2. Go back to `core/display/racing.py` and delete the existing item classes, `RacingGameItem` and `FreeRacingGameItem`. They are not needed for this tutorial. Add a new race track item class that extends `LayerItem`. Make another one for the finish line:
 ```
 # ITEMS
 class RaceTrackItem(LayerItem):
